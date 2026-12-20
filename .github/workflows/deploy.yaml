@@ -1,17 +1,34 @@
+
 name: Snowflake Infrastructure Deployment
 
 on:
   pull_request:
     branches:
-      - main
+      - dev
+      - prod
 
   push:
     branches:
-      - main
+      - dev
+      - prod
+
+permissions:
+  contents: read
+
+concurrency:
+  group: snowflake-deployment-${{ github.ref }}
+  cancel-in-progress: false
+
 
 jobs:
 
+  # ==========================================
+  # 1. VALIDATION
+  # Runs for PRs and pushes to dev/prod
+  # ==========================================
+
   validate:
+    name: Validate Deployment
     runs-on: ubuntu-latest
 
     steps:
@@ -25,28 +42,44 @@ jobs:
 
       - name: Install dependencies
         run: |
+          python -m pip install --upgrade pip
           pip install snowflake-connector-python PyYAML Jinja2
 
-      - name: Validate Python
+      - name: Validate Python syntax
         run: |
           python -m py_compile snowflake/deploy.py
 
+
+  # ==========================================
+  # 2. DEV DEPLOYMENT
+  # Runs only after push/merge into dev
+  # ==========================================
+
   deploy-dev:
+    name: Deploy to Snowflake DEV
     needs: validate
-    if: github.event_name == 'push'
+
+    if: >
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/dev'
+
     runs-on: ubuntu-latest
 
-    environment: development
+    environment:
+      name: development
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install dependencies
         run: |
+          python -m pip install --upgrade pip
           pip install snowflake-connector-python PyYAML Jinja2
 
       - name: Deploy DEV infrastructure
@@ -56,26 +89,44 @@ jobs:
           SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
           SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
           SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE }}
+
         run: |
           echo "Deploying to DEV environment"
           python snowflake/deploy.py dev
-          echo "Deployment to DEV environment completed successfully."
+          echo "DEV deployment completed successfully."
+
+
+  # ==========================================
+  # 3. PROD DEPLOYMENT
+  # Runs only after push/merge into prod
+  # Requires manual approval
+  # ==========================================
 
   deploy-prod:
-    needs: deploy-dev
+    name: Deploy to Snowflake PROD
+    needs: validate
+
+    if: >
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/prod'
+
     runs-on: ubuntu-latest
 
-    environment: production
+    environment:
+      name: production
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install dependencies
         run: |
+          python -m pip install --upgrade pip
           pip install snowflake-connector-python PyYAML Jinja2
 
       - name: Deploy PROD infrastructure
@@ -85,8 +136,8 @@ jobs:
           SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
           SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
           SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE }}
+
         run: |
           echo "Deploying to PROD environment"
           python snowflake/deploy.py prod
-          echo "Deployment to PROD environment completed successfully."
-          
+          echo "PROD deployment completed successfully."
