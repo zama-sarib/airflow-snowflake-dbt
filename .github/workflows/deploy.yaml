@@ -50,8 +50,8 @@ jobs:
 
       - name: Validate SQL deployment files
         run: |
-          test -d snowflake/deployments
-          test -n "$(find snowflake/deployments -maxdepth 1 -name '*.sql' -print -quit)"
+          test -d snowflake/deployment
+          test -n "$(find snowflake/deployment -maxdepth 1 -name '*.sql' -print -quit)"
           echo "SQL deployment files found."
 
 
