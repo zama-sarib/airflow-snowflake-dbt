@@ -19,6 +19,13 @@ concurrency:
   group: snowflake-deployment-${{ github.ref }}
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
+concurrency:
+  group: snowflake-deployment-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
 
   # ==========================================
@@ -44,7 +51,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install snowflake-connector-python PyYAML Jinja2
 
-      - name: Validate Python
+      - name: Validate Python syntax
         run: |
           python -m py_compile snowflake/deploy.py
 
