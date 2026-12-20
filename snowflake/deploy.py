@@ -11,7 +11,7 @@ from jinja2 import Environment
 ROOT = Path(__file__).parent.parent
 
 CONFIG_FILE = ROOT / "dags"/ "config" / "environments.yaml"
-SQL_DIR = ROOT / "snowflake" / "deployments"
+SQL_DIR = ROOT / "snowflake" / "deployment"
 
 
 def validate_identifier(value):
