@@ -10,7 +10,7 @@ from jinja2 import Environment
 
 ROOT = Path(__file__).parent.parent
 
-CONFIG_FILE = ROOT / "config" / "environments.yaml"
+CONFIG_FILE = ROOT / "dags"/ "config" / "environments.yaml"
 SQL_DIR = ROOT / "snowflake" / "deployments"
 
 
