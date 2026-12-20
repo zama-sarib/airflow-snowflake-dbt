@@ -89,3 +89,4 @@ jobs:
           echo "Deploying to PROD environment"
           python snowflake/deploy.py prod
           echo "Deployment to PROD environment completed successfully."
+          
