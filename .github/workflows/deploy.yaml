@@ -19,12 +19,6 @@ concurrency:
   group: snowflake-deployment-${{ github.ref }}
   cancel-in-progress: false
 
-permissions:
-  contents: read
-
-concurrency:
-  group: snowflake-deployment-${{ github.ref }}
-  cancel-in-progress: false
 
 jobs:
 
