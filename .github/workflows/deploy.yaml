@@ -57,7 +57,9 @@ jobs:
           SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
           SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE }}
         run: |
+          echo "Deploying to DEV environment"
           python snowflake/deploy.py dev
+          echo "Deployment to DEV environment completed successfully."
 
   deploy-prod:
     needs: deploy-dev
@@ -84,4 +86,6 @@ jobs:
           SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
           SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE }}
         run: |
+          echo "Deploying to PROD environment"
           python snowflake/deploy.py prod
+          echo "Deployment to PROD environment completed successfully."
