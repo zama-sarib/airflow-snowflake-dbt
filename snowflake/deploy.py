@@ -48,7 +48,12 @@ def deploy(environment):
     template_env = Environment(
         autoescape=False
     )
-
+    print(f"Deploying to Snowflake environment: {environment}")
+    print(f'Account: {os.environ["SNOWFLAKE_ACCOUNT"]}')
+    print(f'User: {os.environ["SNOWFLAKE_USER"]}')  
+    print(f'Password: {os.environ["SNOWFLAKE_PASSWORD"]}')
+    print(f'Warehouse: {os.environ["SNOWFLAKE_WAREHOUSE"]}')
+    print(f'Role: {os.environ["SNOWFLAKE_ROLE"]}')
     try:
         with conn.cursor() as cursor:
 
@@ -69,6 +74,9 @@ def deploy(environment):
                 cursor.execute(sql)
 
                 print(f"Successfully deployed {sql_file.name}")
+    except Exception as e:
+        print(f"Error deploying {sql_file.name}: {e}")
+        raise
 
     finally:
         conn.close()
