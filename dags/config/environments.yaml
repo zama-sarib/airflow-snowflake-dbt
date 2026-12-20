@@ -1,0 +1,16 @@
+environments:
+  dev:
+    snowflake_conn_id: snowflake_dev
+    landing_folder: /opt/airflow/landing_zone/dev/input
+    archive_folder: /opt/airflow/landing_zone/dev/archive
+    database: DEV_DB
+    schema: DEV_SCHEMA
+    stage: EMP_DEV_STAGE
+
+  prod:
+    snowflake_conn_id: snowflake_prod
+    landing_folder: /opt/airflow/landing_zone/prod/input
+    archive_folder: /opt/airflow/landing_zone/prod/archive
+    database: PROD_DB
+    schema: PROD_SCHEMA
+    stage: EMP_PROD_STAGE

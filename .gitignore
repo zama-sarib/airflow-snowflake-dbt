@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+/config/
+# Ignore all files inside archive and input folders under landing_zone
+/landing_zone/**/archive/*
+/landing_zone/**/input/*
+
+# Keep the archive and input folders tracked via .gitkeep
+!/landing_zone/**/archive/.gitkeep
+!/landing_zone/**/input/.gitkeep
+docker-compose*
+/logs/
