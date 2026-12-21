@@ -2,18 +2,22 @@
 name: Snowflake Infrastructure Deployment
 
 on:
-  pull_request:
+  push:
     branches:
       - dev
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: snowflake-infrastructure-deployment
+  cancel-in-progress: false
 
 jobs:
 
   # ==========================================
   # 1. VALIDATE
-  # Triggered when a PR targets dev
+  # Runs only after changes are merged into DEV
   # ==========================================
 
   validate:
@@ -22,10 +26,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -38,16 +42,20 @@ jobs:
         run: |
           python -m py_compile snowflake/deploy.py
 
+      - name: Validate SQL files
+        run: |
+          test -n "$(find snowflake/deployment -maxdepth 1 -name '*.sql' -print -quit)"
+          echo "SQL deployment files found"
+
 
   # ==========================================
   # 2. DEPLOY TO DEV
-  # Runs only if validation succeeds
+  # Runs after validation succeeds
   # ==========================================
 
   deploy-dev:
     name: Deploy to Snowflake DEV
     needs: validate
-
     runs-on: ubuntu-latest
 
     environment:
@@ -55,10 +63,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -83,14 +91,13 @@ jobs:
 
   # ==========================================
   # 3. DEPLOY TO PROD
-  # Runs only if DEV deployment succeeds
   # Waits for manual approval
+  # Runs only after DEV succeeds
   # ==========================================
 
   deploy-prod:
     name: Deploy to Snowflake PROD
     needs: deploy-dev
-
     runs-on: ubuntu-latest
 
     environment:
@@ -98,10 +105,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -122,3 +129,41 @@ jobs:
           echo "Starting PROD deployment"
           python snowflake/deploy.py prod
           echo "PROD deployment successful"
+
+
+  # ==========================================
+  # 4. MERGE DEV INTO PROD
+  # Runs only after PROD deployment succeeds
+  # ==========================================
+
+  merge-dev-to-prod:
+    name: Merge DEV into PROD
+    needs: deploy-prod
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge deployed DEV commit into PROD
+        env:
+          DEV_COMMIT: ${{ github.sha }}
+
+        run: |
+          git fetch origin dev prod
+
+          git checkout -B prod origin/prod
+
+          git merge --no-ff "$DEV_COMMIT" \
+            -m "Merge successfully deployed DEV changes into PROD"
+
+          git push origin prod
+
+          echo "DEV successfully merged into PROD"
