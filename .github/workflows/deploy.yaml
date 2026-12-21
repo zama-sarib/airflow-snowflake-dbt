@@ -5,26 +5,15 @@ on:
   pull_request:
     branches:
       - dev
-      - prod
-
-  push:
-    branches:
-      - dev
-      - prod
 
 permissions:
   contents: read
 
-concurrency:
-  group: snowflake-deployment-${{ github.ref }}
-  cancel-in-progress: false
-
-
 jobs:
 
   # ==========================================
-  # 1. VALIDATION
-  # Runs for PRs and pushes to dev/prod
+  # 1. VALIDATE
+  # Triggered when a PR targets dev
   # ==========================================
 
   validate:
@@ -51,17 +40,13 @@ jobs:
 
 
   # ==========================================
-  # 2. DEV DEPLOYMENT
-  # Runs only after push/merge into dev
+  # 2. DEPLOY TO DEV
+  # Runs only if validation succeeds
   # ==========================================
 
   deploy-dev:
     name: Deploy to Snowflake DEV
     needs: validate
-
-    if: >
-      github.event_name == 'push' &&
-      github.ref == 'refs/heads/dev'
 
     runs-on: ubuntu-latest
 
@@ -91,24 +76,20 @@ jobs:
           SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE }}
 
         run: |
-          echo "Deploying to DEV environment"
+          echo "Starting DEV deployment"
           python snowflake/deploy.py dev
-          echo "DEV deployment completed successfully."
+          echo "DEV deployment successful"
 
 
   # ==========================================
-  # 3. PROD DEPLOYMENT
-  # Runs only after push/merge into prod
-  # Requires manual approval
+  # 3. DEPLOY TO PROD
+  # Runs only if DEV deployment succeeds
+  # Waits for manual approval
   # ==========================================
 
   deploy-prod:
     name: Deploy to Snowflake PROD
-    needs: validate
-
-    if: >
-      github.event_name == 'push' &&
-      github.ref == 'refs/heads/prod'
+    needs: deploy-dev
 
     runs-on: ubuntu-latest
 
@@ -138,6 +119,6 @@ jobs:
           SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE }}
 
         run: |
-          echo "Deploying to PROD environment"
+          echo "Starting PROD deployment"
           python snowflake/deploy.py prod
-          echo "PROD deployment completed successfully."
+          echo "PROD deployment successful"
