@@ -1,0 +1,8 @@
+
+sources:
+  - name: employee
+    database: '{{ target.database }}'
+    schema: '{{ target.schema }}'
+    tables:
+      - name: emp_raw
+      - name: customers
