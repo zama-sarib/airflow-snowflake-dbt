@@ -1,12 +1,18 @@
 environments:
   dev:
+    env: dev
     database: DEV_DB
     schema: DEV_SCHEMA
     stage: DEV_STAGE
+    landing_zone: /opt/airflow/landing_zone/dev/input
+    archive_folder: /opt/airflow/landing_zone/dev/archive
     connection: snowflake_dev
 
   prod:
+    env: prod
     database: PROD_DB
     schema: PROD_SCHEMA
     stage: PROD_STAGE
+    landing_zone: /opt/airflow/landing_zone/prod/input
+    archive_folder: /opt/airflow/landing_zone/prod/archive
     connection: snowflake_prod

@@ -230,5 +230,6 @@ __marimo__/
 # Keep the archive and input folders tracked via .gitkeep
 !/landing_zone/**/archive/.gitkeep
 !/landing_zone/**/input/.gitkeep
-docker-compose*
 /logs/
+profiles.yml
+.vscode/
