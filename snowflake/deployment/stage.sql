@@ -1,3 +1,3 @@
-CREATE STAGE IF NOT EXISTS {{ database }}.{{ schema }}.EMP_STAGE_{{env}}
+CREATE STAGE IF NOT EXISTS {{ database }}.{{ schema }}.{{env}}_STAGE
   FILE_FORMAT = (TYPE = 'CSV' FIELD_OPTIONALLY_ENCLOSED_BY = '"' SKIP_HEADER = 1)
   COPY_OPTIONS = (ON_ERROR = 'CONTINUE');
